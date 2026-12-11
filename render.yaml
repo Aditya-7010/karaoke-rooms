@@ -1,0 +1,12 @@
+# Render "Blueprint": New > Blueprint > pick your repo. Free plan, no card needed for the free web service.
+services:
+  - type: web
+    name: karaoke-rooms
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
