@@ -451,6 +451,37 @@ function placeLyrics() {
 desk.addEventListener('change', placeLyrics);
 setTab('queue');
 
+let pipWin = null;
+$('#btnPip').onclick = async () => {
+  if (pipWin) { pipWin.close(); return; }
+  if (!('documentPictureInPicture' in window)) {
+    toast('Floating window is supported in Chrome/Edge on desktop. Use the Android app for Home-button PiP.');
+    return;
+  }
+  try {
+    const wrap = $('.video-wrap');
+    const stage = $('.stage');
+    pipWin = await window.documentPictureInPicture.requestWindow({ width: 420, height: 250 });
+    for (const ss of document.styleSheets) {
+      try {
+        const s = pipWin.document.createElement('style');
+        s.textContent = [...ss.cssRules].map((r) => r.cssText).join('\n');
+        pipWin.document.head.append(s);
+      } catch {}
+    }
+    pipWin.document.body.style.cssText = 'margin:0;background:#000;display:grid;place-items:center;height:100vh;overflow:hidden;';
+    wrap.style.width = '100%';
+    pipWin.document.body.append(wrap);
+    pipWin.addEventListener('pagehide', () => {
+      wrap.style.width = '';
+      stage.prepend(wrap);
+      pipWin = null;
+    });
+  } catch {
+    toast('Could not open floating window.');
+  }
+};
+
 /* ------------------------------------------------------------------ keep playing / awake */
 async function lockScreen() {
   if (!store.get('wake', true) || !joined) return;
