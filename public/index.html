@@ -1,149 +1,178 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1233">
-<meta name="referrer" content="strict-origin-when-cross-origin"> <!-- YouTube embeds refuse to play without a referrer -->
-<title>Karaoke Rooms</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎤%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://i.ytimg.com">
-<link rel="stylesheet" href="/css/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1233">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <!-- YouTube embeds refuse to play without a referrer -->
+  <title>Karaoke Rooms</title>
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎤%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://i.ytimg.com">
+  <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
 
-<!-- ============ LANDING ============ -->
-<main id="landing" class="view landing">
-  <div class="landing-inner">
-    <h1 class="title" aria-label="Karaoke Rooms"><span>Karaoke</span> <span>Rooms</span></h1>
-    <p class="tag">Sing together, wherever everyone is. Share a code, queue songs, grab the mic.</p>
+  <!-- ============ LANDING ============ -->
+  <main id="landing" class="view landing">
+    <div class="landing-inner">
+      <h1 class="title" aria-label="Karaoke Rooms"><span>Karaoke</span> <span>Rooms</span></h1>
+      <p class="tag">Sing together, wherever everyone is. Share a code, queue songs, grab the mic.</p>
 
-    <div class="card">
-      <label class="field">
-        <span>Your name</span>
-        <input id="nameInput" maxlength="24" autocomplete="nickname" placeholder="What should we call you?">
-      </label>
-      <button id="btnCreate" class="btn primary big">Start a new room</button>
-      <div class="or"><span>or join friends</span></div>
-      <form id="joinForm" class="join-row">
-        <input id="codeInput" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ROOM CODE" aria-label="Room code">
-        <button class="btn" type="submit">Join</button>
-      </form>
+      <div class="card">
+        <label class="field">
+          <span>Your name</span>
+          <input id="nameInput" maxlength="24" autocomplete="nickname" placeholder="What should we call you?">
+        </label>
+        <button id="btnCreate" class="btn primary big">Start a new room</button>
+        <div class="or"><span>or join friends</span></div>
+        <form id="joinForm" class="join-row">
+          <input id="codeInput" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"
+            inputmode="text" placeholder="ROOM CODE" aria-label="Room code">
+          <button class="btn" type="submit">Join</button>
+        </form>
+      </div>
+      <p class="fine">Use headphones for the best sound. Allow the microphone when you want to sing.</p>
     </div>
-    <p class="fine">Use headphones for the best sound. Allow the microphone when you want to sing.</p>
-  </div>
-</main>
+  </main>
 
-<!-- ============ ROOM ============ -->
-<main id="room" class="view room" hidden>
-  <header class="topbar">
-    <button id="codeChip" class="chip" title="Copy invite link"><small>Room</small><b id="roomCode">-----</b><span class="ico" data-icon="copy"></span></button>
-    <div class="spacer"></div>
-    <button id="btnMe" class="chip" title="Change your name"><b id="meName">You</b><span class="ico" data-icon="edit"></span></button>
-    <button id="btnLeave" class="icon-btn" aria-label="Leave room" title="Leave room"><span class="ico" data-icon="leave"></span></button>
-  </header>
+  <!-- ============ ROOM ============ -->
+  <main id="room" class="view room" hidden>
+    <header class="topbar">
+      <button id="codeChip" class="chip" title="Copy invite link"><small>Room</small><b id="roomCode">-----</b><span
+          class="ico" data-icon="copy"></span></button>
+      <div class="spacer"></div>
+      <button id="btnMe" class="chip" title="Change your name"><b id="meName">You</b><span class="ico"
+          data-icon="edit"></span></button>
+      <button id="btnLeave" class="icon-btn" aria-label="Leave room" title="Leave room"><span class="ico"
+          data-icon="leave"></span></button>
+    </header>
 
-  <div class="layout">
-    <section class="stage">
-      <div class="video-wrap">
-        <div id="yt"></div>
-        <div class="video-shield"></div>
-        <div id="idleCover" class="idle-cover"><div><b>The stage is empty</b><span>Add a song from the “Add” tab to start.</span></div></div>
-        <button id="gestureBtn" class="gesture btn primary" hidden>Tap to start the music</button>
-      </div>
+    <div class="layout">
+      <section class="stage">
+        <div class="video-wrap">
+          <div id="yt"></div>
+          <div class="video-shield"></div>
+          <div id="idleCover" class="idle-cover">
+            <div><b>The stage is empty</b><span>Add a song from the “Add” tab to start.</span></div>
+          </div>
+          <button id="gestureBtn" class="gesture btn primary" hidden>Tap to start the music</button>
+        </div>
 
-      <div class="np">
-        <div id="npTitle" class="np-title">Nothing playing</div>
-        <div id="npMeta" class="np-meta"></div>
-      </div>
-      <div class="progress">
-        <span id="tCur">0:00</span>
-        <input id="seek" type="range" min="0" max="1000" value="0" step="1" disabled aria-label="Song position">
-        <span id="tDur">0:00</span>
-      </div>
+        <div class="np">
+          <div id="npTitle" class="np-title">Nothing playing</div>
+          <div id="npMeta" class="np-meta"></div>
+        </div>
+        <div class="progress">
+          <span id="tCur">0:00</span>
+          <input id="seek" type="range" min="0" max="1000" value="0" step="1" disabled aria-label="Song position">
+          <span id="tDur">0:00</span>
+        </div>
 
-      <div id="lyricsDesk" class="lyrics-slot"></div>
-    </section>
+        <div id="lyricsDesk" class="lyrics-slot"></div>
+      </section>
 
-    <aside class="panel">
-      <nav class="tabs" role="tablist">
-        <button class="tab" data-tab="lyrics" role="tab">Lyrics</button>
-        <button class="tab" data-tab="queue" role="tab">Queue <i id="qCount" hidden></i></button>
-        <button class="tab" data-tab="add" role="tab">Add</button>
-        <button class="tab" data-tab="people" role="tab">People <i id="pCount" hidden></i></button>
-        <button class="tab" data-tab="mix" role="tab">Mix</button>
-      </nav>
-      <div class="panes">
-        <div id="pane-lyrics" class="pane">
-          <div id="lyrics" class="lyrics">
-            <div class="lyr-bar">
-              <span class="lyr-src">Lyrics</span>
-              <div class="lyr-tools">
-                <button class="mini off-minus" aria-label="Lyrics earlier">−</button>
-                <span class="off-val" title="Shift lyrics timing">0.0s</span>
-                <button class="mini off-plus" aria-label="Lyrics later">+</button>
-                <button class="mini lyr-find" title="Search for different lyrics">Wrong lyrics?</button>
+      <aside class="panel">
+        <nav class="tabs" role="tablist">
+          <button class="tab" data-tab="lyrics" role="tab">Lyrics</button>
+          <button class="tab" data-tab="queue" role="tab">Queue <i id="qCount" hidden></i></button>
+          <button class="tab" data-tab="add" role="tab">Add</button>
+          <button class="tab" data-tab="people" role="tab">People <i id="pCount" hidden></i></button>
+          <button class="tab" data-tab="mix" role="tab">Mix</button>
+        </nav>
+        <div class="panes">
+          <div id="pane-lyrics" class="pane">
+            <div id="lyrics" class="lyrics">
+              <div class="lyr-bar">
+                <span class="lyr-src">Lyrics</span>
+                <div class="lyr-tools">
+                  <button class="mini off-minus" aria-label="Lyrics earlier">−</button>
+                  <span class="off-val" title="Shift lyrics timing">0.0s</span>
+                  <button class="mini off-plus" aria-label="Lyrics later">+</button>
+                  <button class="mini lyr-find" title="Search for different lyrics">Wrong lyrics?</button>
+                </div>
+              </div>
+              <div class="lyr-scroll">
+                <div class="lyr-msg">Lyrics appear here when a song plays.</div>
+              </div>
+              <div class="lyr-search" hidden>
+                <form class="lyr-form"><input class="lyr-q" placeholder="Artist and song title"
+                    aria-label="Search lyrics"><button class="btn" type="submit">Search</button><button
+                    class="btn ghost lyr-close" type="button">Close</button></form>
+                <div class="lyr-results"></div>
               </div>
             </div>
-            <div class="lyr-scroll"><div class="lyr-msg">Lyrics appear here when a song plays.</div></div>
-            <div class="lyr-search" hidden>
-              <form class="lyr-form"><input class="lyr-q" placeholder="Artist and song title" aria-label="Search lyrics"><button class="btn" type="submit">Search</button><button class="btn ghost lyr-close" type="button">Close</button></form>
-              <div class="lyr-results"></div>
+          </div>
+          <div id="pane-queue" class="pane">
+            <div id="queueList"></div>
+          </div>
+          <div id="pane-add" class="pane">
+            <form id="searchForm" class="search-row">
+              <input id="searchInput" placeholder="Song name, artist, or YouTube link" aria-label="Search songs"
+                enterkeyhint="search" autocomplete="off">
+              <button class="btn primary" type="submit">Search</button>
+            </form>
+            <label class="switch"><input id="karaokeToggle" type="checkbox" checked><span>Prefer karaoke
+                versions</span></label>
+            <div id="results"></div>
+          </div>
+          <div id="pane-people" class="pane">
+            <div id="peopleList"></div>
+          </div>
+          <div id="pane-mix" class="pane">
+            <div class="mix">
+              <label class="slider"><span>Music volume <output id="musicVolOut">80</output></span><input id="musicVol"
+                  type="range" min="0" max="100" step="1"></label>
+              <p id="iosNote" class="note" hidden>On iPhone and iPad the music volume follows your device’s volume
+                buttons.</p>
+              <label class="slider"><span>Everyone’s voices <output id="voiceVolOut">100</output></span><input
+                  id="voiceVol" type="range" min="0" max="200" step="1"></label>
+              <p class="note">Only you hear these two settings. Each person also has their own slider in the People tab.
+              </p>
+              <label class="switch"><input id="hpToggle" type="checkbox"><span>I’m wearing headphones</span></label>
+              <p class="note">Turns off echo cancellation and noise filtering, which gives your voice a fuller, clearer
+                sound. Leave it off if you’re using speakers.</p>
+              <label class="switch"><input id="wakeToggle" type="checkbox" checked><span>Keep my screen
+                  awake</span></label>
+              <p class="note">Phones stop playing YouTube when the screen locks, so this keeps the music going.</p>
             </div>
           </div>
         </div>
-        <div id="pane-queue" class="pane"><div id="queueList"></div></div>
-        <div id="pane-add" class="pane">
-          <form id="searchForm" class="search-row">
-            <input id="searchInput" placeholder="Song name, artist, or YouTube link" aria-label="Search songs" enterkeyhint="search" autocomplete="off">
-            <button class="btn primary" type="submit">Search</button>
-          </form>
-          <label class="switch"><input id="karaokeToggle" type="checkbox" checked><span>Prefer karaoke versions</span></label>
-          <div id="results"></div>
-        </div>
-        <div id="pane-people" class="pane"><div id="peopleList"></div></div>
-        <div id="pane-mix" class="pane">
-          <div class="mix">
-            <label class="slider"><span>Music volume <output id="musicVolOut">80</output></span><input id="musicVol" type="range" min="0" max="100" step="1"></label>
-            <p id="iosNote" class="note" hidden>On iPhone and iPad the music volume follows your device’s volume buttons.</p>
-            <label class="slider"><span>Everyone’s voices <output id="voiceVolOut">100</output></span><input id="voiceVol" type="range" min="0" max="200" step="1"></label>
-            <p class="note">Only you hear these two settings. Each person also has their own slider in the People tab.</p>
-            <label class="switch"><input id="hpToggle" type="checkbox"><span>I’m wearing headphones</span></label>
-            <p class="note">Turns off echo cancellation and noise filtering, which gives your voice a fuller, clearer sound. Leave it off if you’re using speakers.</p>
-            <label class="switch"><input id="wakeToggle" type="checkbox" checked><span>Keep my screen awake</span></label>
-            <p class="note">Phones stop playing YouTube when the screen locks, so this keeps the music going.</p>
-          </div>
-        </div>
+      </aside>
+    </div>
+
+    <footer class="dock">
+      <button id="btnMic" class="mic" aria-pressed="false"><span class="mic-ico"></span><span class="mic-label">Mic
+          off</span></button>
+      <div id="hostControls" class="host-controls" hidden>
+        <button id="btnPrev" class="ctl" aria-label="Previous song" title="Previous / restart"></button>
+        <button id="btnPlay" class="ctl main" aria-label="Play or pause"></button>
+        <button id="btnNext" class="ctl" aria-label="Next song" title="Skip"></button>
       </div>
-    </aside>
-  </div>
+      <div id="guestNote" class="guest-note" hidden>Host controls the music</div>
+      <button id="btnAddQuick" class="btn ghost add-quick"><span class="ico" data-icon="plus"></span><span>Add
+          song</span></button>
+    </footer>
+  </main>
 
-  <footer class="dock">
-    <button id="btnMic" class="mic" aria-pressed="false"><span class="mic-ico"></span><span class="mic-label">Mic off</span></button>
-    <div id="hostControls" class="host-controls" hidden>
-      <button id="btnPrev" class="ctl" aria-label="Previous song" title="Previous / restart"></button>
-      <button id="btnPlay" class="ctl main" aria-label="Play or pause"></button>
-      <button id="btnNext" class="ctl" aria-label="Next song" title="Skip"></button>
-    </div>
-    <div id="guestNote" class="guest-note" hidden>Host controls the music</div>
-    <button id="btnAddQuick" class="btn ghost add-quick"><span class="ico" data-icon="plus"></span><span>Add song</span></button>
-  </footer>
-</main>
+  <dialog id="renameDlg">
+    <form method="dialog" id="renameForm">
+      <h2>Change your name</h2>
+      <input id="renameInput" maxlength="24" autocomplete="nickname" aria-label="Your name">
+      <div class="dlg-actions">
+        <button class="btn ghost" id="renameCancel" type="button">Cancel</button>
+        <button class="btn primary" value="ok">Save</button>
+      </div>
+    </form>
+  </dialog>
 
-<dialog id="renameDlg">
-  <form method="dialog" id="renameForm">
-    <h2>Change your name</h2>
-    <input id="renameInput" maxlength="24" autocomplete="nickname" aria-label="Your name">
-    <div class="dlg-actions">
-      <button class="btn ghost" id="renameCancel" type="button">Cancel</button>
-      <button class="btn primary" value="ok">Save</button>
-    </div>
-  </form>
-</dialog>
+  <div id="toasts" aria-live="polite"></div>
 
-<div id="toasts" aria-live="polite"></div>
-
-<script src="/socket.io/socket.io.js"></script>
-<script type="module" src="/js/app.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/app.js"></script>
 </body>
+
 </html>

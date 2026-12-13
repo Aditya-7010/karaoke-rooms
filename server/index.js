@@ -21,8 +21,8 @@ app.use(compression());
 const server = http.createServer(app);
 const io = new Server(server, {
   transports: ['websocket', 'polling'],
-  pingInterval: 10000,
-  pingTimeout: 12000,
+  pingInterval: 15000,
+  pingTimeout: 30000,
   maxHttpBufferSize: 1e5,
   perMessageDeflate: false, // lower latency for small realtime messages
 });
