@@ -262,7 +262,7 @@ export async function setMic(on, { headphones = false } = {}) {
     await unlock();
     micStream = await navigator.mediaDevices.getUserMedia({
       audio: {
-        echoCancellation: !headphones,
+        echoCancellation: true,
         noiseSuppression: !headphones,
         autoGainControl: !headphones,
       },
