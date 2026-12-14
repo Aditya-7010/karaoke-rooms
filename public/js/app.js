@@ -109,6 +109,11 @@ function leaveLocal() {
   Object.keys(sigs).forEach((k) => delete sigs[k]);
   $('#peopleList').replaceChildren();
   $('#queueList').replaceChildren();
+  $('#chatList').replaceChildren();
+  lastChatBy = null;
+  lastChatName = null;
+  unreadChat = 0;
+  $('#cCount').hidden = true;
   show('landing');
   history.replaceState(null, '', '/');
   updateMicBtn();
@@ -133,6 +138,7 @@ socket.on('toast', ({ msg }) => toast(msg));
 socket.on('peer:joined', ({ id }) => voice.peerJoined(id));
 socket.on('peer:left', ({ id }) => voice.peerLeft(id));
 socket.on('replaced', () => { toast('You opened this room in another tab, so this one disconnected.'); leaveLocal(); });
+socket.on('chat:msg', appendChat);
 
 /* ------------------------------------------------------------------ rendering */
 let lastItemId = null;
@@ -432,6 +438,35 @@ $('#codeChip').onclick = async () => {
   catch { prompt('Copy this invite link', url); }
 };
 
+let lastChatBy = null, lastChatName = null, unreadChat = 0;
+function appendChat(msg) {
+  const list = $('#chatList');
+  if (lastChatBy !== msg.by || lastChatName !== msg.name || !list.lastElementChild) {
+    lastChatBy = msg.by;
+    lastChatName = msg.name;
+    const grp = h('div', { class: 'chat-group' + (msg.by === myId ? ' me' : '') },
+      h('div', { class: 'chat-head' }, msg.by === myId ? 'You' : msg.name),
+      h('div', { class: 'chat-msg' }, msg.text));
+    list.append(grp);
+  } else {
+    list.lastElementChild.append(h('div', { class: 'chat-msg' }, msg.text));
+  }
+  list.scrollTop = list.scrollHeight;
+  if (tab !== 'chat') {
+    unreadChat++;
+    $('#cCount').hidden = false;
+    $('#cCount').textContent = unreadChat;
+  }
+}
+$('#chatForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const inp = $('#chatInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  await emit('chat:send', { text });
+};
+
 /* ------------------------------------------------------------------ tabs + responsive lyrics placement */
 const desk = matchMedia('(min-width: 900px)');
 function setTab(name) {
@@ -439,6 +474,12 @@ function setTab(name) {
   tab = name;
   $$('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
   $$('.pane').forEach((p) => p.classList.toggle('on', p.id === 'pane-' + name));
+  if (name === 'chat') {
+    unreadChat = 0;
+    $('#cCount').hidden = true;
+    const list = $('#chatList');
+    list.scrollTop = list.scrollHeight;
+  }
   if (name === 'lyrics') requestAnimationFrame(() => lyricsView.recenter());
 }
 $$('.tab').forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));

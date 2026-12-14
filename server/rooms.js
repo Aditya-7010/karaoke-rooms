@@ -255,6 +255,13 @@ export function setupRooms(io) {
       broadcast(room);
     }));
 
+    on('chat:send', inRoom((room, me, p) => {
+      const text = String(p?.text || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 300);
+      if (!text) return { ok: false, error: 'Empty message.' };
+      io.to(room.code).emit('chat:msg', { by: me.id, name: me.name, text, at: Date.now() });
+      return { ok: true };
+    }));
+
     // ----- queue -----
     on('queue:add', inRoom((room, me, p) => {
       const videoId = clean(p.videoId, 11);

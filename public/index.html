@@ -83,6 +83,7 @@
           <button class="tab" data-tab="queue" role="tab">Queue <i id="qCount" hidden></i></button>
           <button class="tab" data-tab="add" role="tab">Add</button>
           <button class="tab" data-tab="people" role="tab">People <i id="pCount" hidden></i></button>
+          <button class="tab" data-tab="chat" role="tab">Chat <i id="cCount" hidden></i></button>
           <button class="tab" data-tab="mix" role="tab">Mix</button>
         </nav>
         <div class="panes">
@@ -123,6 +124,13 @@
           </div>
           <div id="pane-people" class="pane">
             <div id="peopleList"></div>
+          </div>
+          <div id="pane-chat" class="pane">
+            <div id="chatList" class="chat-list"></div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" maxlength="300" placeholder="Say something…" aria-label="Chat message" autocomplete="off">
+              <button class="btn primary" type="submit">Send</button>
+            </form>
           </div>
           <div id="pane-mix" class="pane">
             <div class="mix">
