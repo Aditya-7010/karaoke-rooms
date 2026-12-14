@@ -186,6 +186,10 @@ input[type=range] { accent-color: var(--lemon); width: 100%; height: 28px; margi
 .chat-group.me .chat-msg { background: var(--panel2); border-color: rgba(255, 216, 77, .28); }
 .chat-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--ink2); flex: none; }
 
+.fx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+.fx-btn { padding: 12px 10px; font-size: 14px; border: 1px solid var(--line); }
+.fx-btn.on { background: var(--lemon); color: #2a2200; border-color: var(--lemon); }
+
 /* ---------- mix ---------- */
 .mix { display: grid; gap: 4px; max-width: 460px; }
 .slider { display: grid; gap: 2px; font-weight: 700; margin-top: 10px; }

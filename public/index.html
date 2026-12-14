@@ -84,6 +84,7 @@
           <button class="tab" data-tab="add" role="tab">Add</button>
           <button class="tab" data-tab="people" role="tab">People <i id="pCount" hidden></i></button>
           <button class="tab" data-tab="chat" role="tab">Chat <i id="cCount" hidden></i></button>
+          <button class="tab" data-tab="fx" role="tab">FX</button>
           <button class="tab" data-tab="mix" role="tab">Mix</button>
         </nav>
         <div class="panes">
@@ -131,6 +132,21 @@
               <input id="chatInput" maxlength="300" placeholder="Say something…" aria-label="Chat message" autocomplete="off">
               <button class="btn primary" type="submit">Send</button>
             </form>
+          </div>
+          <div id="pane-fx" class="pane">
+            <div class="mix">
+              <div class="sec">Voice effects</div>
+              <div class="fx-grid" id="fxGrid">
+                <button class="btn fx-btn on" data-fx="clean" type="button">Clean</button>
+                <button class="btn fx-btn" data-fx="autotune" type="button">Autotune</button>
+                <button class="btn fx-btn" data-fx="reverb" type="button">Concert Hall</button>
+                <button class="btn fx-btn" data-fx="robot" type="button">Robot</button>
+                <button class="btn fx-btn" data-fx="high" type="button">Bright / High</button>
+                <button class="btn fx-btn" data-fx="deep" type="button">Deep Bass</button>
+              </div>
+              <label class="slider"><span>Reverb / Echo <output id="reverbOut">0%</output></span><input id="reverbMix" type="range" min="0" max="100" step="1" value="0"></label>
+              <p class="note">Effects apply to your mic in real time so everyone in the room hears them.</p>
+            </div>
           </div>
           <div id="pane-mix" class="pane">
             <div class="mix">

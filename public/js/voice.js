@@ -7,6 +7,7 @@ const prefs = new Map(); // pid -> {vol, muted}
 let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
 let ctx = null, master = null, voiceVol = 1;
 let micTrack = null, micStream = null, localAnalyser = null, localSrc = null;
+let fxDest = null, fxOutTrack = null, fxNodes = [], fxPreset = 'clean', fxReverb = 0;
 let onSpeaking = () => {}, onMicEnded = () => {};
 
 export function init(cfg) {
@@ -133,7 +134,8 @@ async function handleSignal({ from, data }) {
       if (tr) {
         tr.direction = 'sendrecv';
         peer.sender = tr.sender;
-        if (micTrack) tr.sender.replaceTrack(micTrack).catch(() => {});
+        const activeTrack = fxOutTrack || micTrack;
+        if (activeTrack) tr.sender.replaceTrack(activeTrack).catch(() => {});
       }
       await flush(peer);
       const a = await peer.pc.createAnswer();
@@ -171,6 +173,88 @@ export function peerJoined(pid) {
 }
 export const peerLeft = closePeer;
 
+function makeImpulse(ac, seconds = 1.6, decay = 2.4) {
+  const len = Math.floor(ac.sampleRate * seconds);
+  const buf = ac.createBuffer(1, len, ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+  return buf;
+}
+
+function buildFxChain() {
+  for (const n of fxNodes) { try { n.disconnect(); n.stop?.(); } catch {} }
+  fxNodes = [];
+  if (!ctx || !localSrc || !fxDest) return;
+
+  const dry = ctx.createGain();
+  const wet = ctx.createGain();
+  wet.gain.value = fxPreset === 'reverb' ? Math.max(0.45, fxReverb) : fxReverb;
+  dry.gain.value = 1;
+  fxNodes.push(dry, wet);
+
+  let head = localSrc;
+  const chain = (node) => { head.connect(node); head = node; fxNodes.push(node); return node; };
+
+  if (fxPreset === 'autotune') {
+    const comp = chain(ctx.createDynamicsCompressor());
+    comp.threshold.value = -24; comp.ratio.value = 8;
+    const eq = chain(ctx.createBiquadFilter());
+    eq.type = 'highshelf'; eq.frequency.value = 2800; eq.gain.value = 6;
+    const delay = ctx.createDelay();
+    delay.delayTime.value = 0.012;
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.value = 5.5;
+    lfoGain.gain.value = 0.0025;
+    lfo.connect(lfoGain); lfoGain.connect(delay.delayTime);
+    lfo.start();
+    const mix = ctx.createGain(); mix.gain.value = 0.45;
+    head.connect(delay); delay.connect(mix); mix.connect(dry);
+    fxNodes.push(delay, lfo, lfoGain, mix);
+  } else if (fxPreset === 'robot') {
+    const bp = chain(ctx.createBiquadFilter());
+    bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 1.8;
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth'; osc.frequency.value = 55;
+    const mod = ctx.createGain();
+    mod.gain.value = 0.8;
+    osc.connect(mod.gain);
+    osc.start();
+    head.connect(mod);
+    head = mod;
+    fxNodes.push(osc, mod);
+  } else if (fxPreset === 'high') {
+    const eq = chain(ctx.createBiquadFilter());
+    eq.type = 'highshelf'; eq.frequency.value = 1600; eq.gain.value = 12;
+    const hp = chain(ctx.createBiquadFilter());
+    hp.type = 'highpass'; hp.frequency.value = 320;
+  } else if (fxPreset === 'deep') {
+    const eq = chain(ctx.createBiquadFilter());
+    eq.type = 'lowshelf'; eq.frequency.value = 240; eq.gain.value = 12;
+    const lp = chain(ctx.createBiquadFilter());
+    lp.type = 'lowpass'; lp.frequency.value = 1800;
+  }
+
+  head.connect(dry);
+  dry.connect(fxDest);
+
+  if (wet.gain.value > 0.01) {
+    const conv = ctx.createConvolver();
+    conv.buffer = makeImpulse(ctx);
+    head.connect(conv); conv.connect(wet); wet.connect(fxDest);
+    fxNodes.push(conv);
+  }
+}
+
+export function setVoiceEffect(preset) {
+  fxPreset = preset || 'clean';
+  buildFxChain();
+}
+export function setReverbMix(v) {
+  fxReverb = Math.max(0, Math.min(1, v));
+  buildFxChain();
+}
+
 export async function setMic(on, { headphones = false } = {}) {
   if (on) {
     if (micTrack) return;
@@ -185,19 +269,26 @@ export async function setMic(on, { headphones = false } = {}) {
     });
     micTrack = micStream.getAudioTracks()[0];
     micTrack.onended = () => { setMic(false); onMicEnded(); };
-    for (const p of peers.values()) p.sender?.replaceTrack(micTrack).catch(() => {});
     if (ctx) {
       localSrc = ctx.createMediaStreamSource(micStream);
       localAnalyser = ctx.createAnalyser();
       localAnalyser.fftSize = 256;
       localSrc.connect(localAnalyser);
       localAnalyser.buf = new Uint8Array(256);
+      fxDest = ctx.createMediaStreamDestination();
+      buildFxChain();
+      fxOutTrack = fxDest.stream.getAudioTracks()[0] || micTrack;
+    } else {
+      fxOutTrack = micTrack;
     }
+    for (const p of peers.values()) p.sender?.replaceTrack(fxOutTrack).catch(() => {});
   } else {
     for (const p of peers.values()) p.sender?.replaceTrack(null).catch(() => {});
+    for (const n of fxNodes) { try { n.disconnect(); n.stop?.(); } catch {} }
+    fxNodes = [];
     try { localSrc?.disconnect(); } catch {}
     micStream?.getTracks().forEach((t) => t.stop());
-    micTrack = micStream = localSrc = localAnalyser = null;
+    micTrack = micStream = localSrc = localAnalyser = fxDest = fxOutTrack = null;
     onSpeaking('me', false);
   }
 }

@@ -404,6 +404,19 @@ function resultRow(v) {
 }
 $('#btnAddQuick').onclick = () => { setTab('add'); if (matchMedia('(min-width: 900px)').matches) $('#searchInput').focus(); };
 
+/* ------------------------------------------------------------------ voice FX */
+$$('.fx-btn').forEach((b) => {
+  b.onclick = () => {
+    $$('.fx-btn').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+    voice.setVoiceEffect(b.dataset.fx);
+  };
+});
+$('#reverbMix').oninput = (e) => {
+  $('#reverbOut').textContent = e.target.value + '%';
+  voice.setReverbMix(e.target.value / 100);
+};
+
 /* ------------------------------------------------------------------ mix settings */
 $('#musicVol').oninput = (e) => { player.setVolume(+e.target.value); $('#musicVolOut').textContent = e.target.value; };
 $('#voiceVol').oninput = (e) => { voice.setVoiceVolume(e.target.value / 100); store.set('voiceVol', +e.target.value); $('#voiceVolOut').textContent = e.target.value; };
